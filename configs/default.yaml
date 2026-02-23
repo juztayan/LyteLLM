@@ -1,0 +1,88 @@
+# ALVe Default Configuration
+# All optimizations are toggleable — disable any feature with enabled: false
+
+# Model settings
+model_path: ""
+model_format: "gguf"
+
+# Memory budget (MB)
+max_ram_mb: 4096
+max_vram_mb: 0  # 0 = CPU only
+
+# --- Subsystems ---
+
+weight_streamer:
+  enabled: true
+  prefetch_depth: 2
+  async_io: true
+  memory_map: true
+  io_priority: "normal"
+  release_delay: 2
+
+kv_cache:
+  enabled: true
+  hot_tier:
+    enabled: true
+    max_size_mb: 256
+    precision: "fp16"
+    compression: "none"
+    eviction_policy: "lru"
+  warm_tier:
+    enabled: true
+    max_size_mb: 1024
+    precision: "int8"
+    compression: "none"
+    eviction_policy: "lru"
+  cold_tier:
+    enabled: false
+    max_size_mb: 4096
+    precision: "int4"
+    compression: "zstd"
+    eviction_policy: "lru"
+  chunk_size_tokens: 256
+  ring_buffer_warm: true
+  selective_recomputation: false
+
+precision:
+  enabled: false  # Experimental
+  attention_precision: "fp16"
+  ffn_precision: "int8"
+  early_layers_precision: "int8"
+  adaptive: false
+
+scheduler:
+  enabled: true
+  max_batch_size: 4
+  single_user_priority: true
+  layer_batching: true
+
+pruner:
+  enabled: false  # Experimental
+  entropy_threshold: 0.1
+  head_pruning: false
+  token_eviction: false
+  sparsification_ratio: 0.0
+
+context_pager:
+  enabled: false  # Experimental
+  active_window_tokens: 4096
+  summary_compression: false
+  importance_scoring: false
+  recoverable_segments: true
+
+speculative:
+  enabled: false  # Requires draft model
+  draft_model_path: ""
+  max_draft_tokens: 5
+  acceptance_threshold: 0.9
+
+kernels:
+  flash_attention: true
+  fused_kernels: true
+  cache_aligned_tensors: true
+  memory_bandwidth_priority: true
+
+# Runtime
+deterministic: false
+log_level: "INFO"
+benchmark_mode: false
